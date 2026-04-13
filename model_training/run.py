@@ -14,6 +14,9 @@ from train import set_seed, train_spotify, evaluate_bollywood_kfold
 from evaluate import evaluate, print_metrics
 from torch.utils.data import DataLoader
 
+import os
+os.makedirs(config.MODEL_SAVE_DIR, exist_ok=True)
+
 def main():
     set_seed(config.SEED)
 
@@ -105,6 +108,14 @@ def main():
     )
     test_metrics = evaluate(model, test_loader, device, label_normalizer)
     print_metrics(test_metrics, "Spotify Test")
+
+    import shutil
+
+    shutil.copy(
+        os.path.join(config.MODEL_SAVE_DIR, 'best_model.pt'),
+        '/content/drive/MyDrive/Multimodel_sentiment_analysis/model_training/checkpoints/best_model.pt'
+    )
+    print("Checkpoint backed up to Drive ✓")
 
     # ── Bollywood K-Fold ───────────────────────────────────
     avg_metrics, std_metrics, fold_metrics = evaluate_bollywood_kfold(

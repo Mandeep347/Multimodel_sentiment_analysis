@@ -163,6 +163,22 @@ def evaluate_bollywood_kfold(model_class, bw_df, bw_audio,
     for fold_idx, (train_idx, test_idx) in enumerate(bw_folds):
         print(f"\n── Fold {fold_idx + 1}/{config.BW_N_FOLDS} ──")
 
+        # ── ADD THIS BLOCK RIGHT HERE ────────────────────────────────
+        train_idx = np.array(train_idx).flatten()
+        test_idx  = np.array(test_idx).flatten()
+
+        if np.issubdtype(train_idx.dtype, np.integer):
+            train_df  = bw_df.iloc[train_idx].reset_index(drop=True)
+            test_df   = bw_df.iloc[test_idx].reset_index(drop=True)
+            train_pos = train_idx
+            test_pos  = test_idx
+        else:
+            train_df  = bw_df.loc[train_idx].reset_index(drop=True)
+            test_df   = bw_df.loc[test_idx].reset_index(drop=True)
+            train_pos = bw_df.index.get_indexer(train_idx)
+            test_pos  = bw_df.index.get_indexer(test_idx)
+        # ── END OF ADDED BLOCK ───────────────────────────────────────
+
         # Load fresh model from best Spotify checkpoint each fold
         fold_model = model_class()
         fold_model.load_state_dict(
@@ -174,12 +190,10 @@ def evaluate_bollywood_kfold(model_class, bw_df, bw_audio,
         fold_model.to(device)
 
         # Build fold datasets
-        train_df    = bw_df.iloc[train_idx].reset_index(drop=True)
-        test_df     = bw_df.iloc[test_idx].reset_index(drop=True)
-        train_audio = bw_audio[train_idx]
-        test_audio  = bw_audio[test_idx]
-        train_lbls  = bw_labels[train_idx]
-        test_lbls   = bw_labels[test_idx]
+        train_audio = bw_audio[train_pos]
+        test_audio  = bw_audio[test_pos]
+        train_lbls  = bw_labels[train_pos]
+        test_lbls   = bw_labels[test_pos]
 
         train_ds = ValenceDataset(train_df, train_audio, train_lbls, tokenizer)
         test_ds  = ValenceDataset(test_df,  test_audio,  test_lbls,  tokenizer)

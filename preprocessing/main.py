@@ -46,8 +46,8 @@ from sanity_checks import (
 )
 
 # ── CONFIG — change paths if needed ───────────────────────────────────────
-SPOTIFY_CSV    = "dataset_creation/dataset_with_features.csv"
-BOLLYWOOD_CSV  = "dataset_creation/bollywood_final_hindi_lyrics.csv"
+SPOTIFY_CSV    = "../dataset_creation/western_dataset.csv"
+BOLLYWOOD_CSV  = "../dataset_creation/bollywood_final_hindi_lyrics.csv"
 OUTPUT_DIR     = "pipeline_outputs"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
